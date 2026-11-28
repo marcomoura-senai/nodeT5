@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { cadastrarCliente } from "./cliente";
 import { initDatabase } from "./database";
 import { adicionarPedido, listPedidos } from "./pedido";

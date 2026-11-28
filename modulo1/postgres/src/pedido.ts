@@ -26,6 +26,12 @@ export interface CriarPedidoInput {
   }>;
 }
 
+class BaseError extends Error {
+  constructor(message: string, code: string) {
+    super(message);
+  }
+}
+
 export async function adicionarPedido(input: CriarPedidoInput) {
   const connection = await pool.connect();
 
@@ -37,7 +43,7 @@ export async function adicionarPedido(input: CriarPedidoInput) {
     );
 
     if (insertResult.rows.length === 0) {
-      throw new Error("Não foi possível inserir o pedido");
+      throw new BaseError("Não foi possível inserir o pedido", "404");
     }
 
     const pedido = insertResult.rows[0];
@@ -71,7 +77,7 @@ export async function adicionarPedido(input: CriarPedidoInput) {
     return pedido.id_pedido;
   } catch (error) {
     await connection.query("ROLLBACK");
-    throw error;
+    console.error(error)
   } finally {
     connection.release();
   }
@@ -94,8 +100,7 @@ interface PedidoSummary extends Pedido {
   total: number;
 }
 
-export async function listPedidos(
-): Promise<PedidoSummary[]> {
+export async function listPedidos(): Promise<PedidoSummary[]> {
   const result = await pool.query<PedidoQueryResult>(
     `
     SELECT p.*, ip.*, pr.nome AS nome_produto FROM pedido p 
